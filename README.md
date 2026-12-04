@@ -29,35 +29,13 @@ Colour can be sent as RGB (three scans per line), YUV (brightness plus half-reso
 
 Every signal starts with a short tone header that records its settings, so a WAV that has been edited, resampled or padded with silence still decodes automatically. If the header is destroyed, enter the settings by hand under *Decode › Manual parameters*.
 
-### Effects
-
-Effects run top to bottom, roughly in the order a real signal meets them:
-
-- **Transmitter:** overdrive
-- **Studio:** multipath, echo, flanger, phaser
-- **Sky-wave propagation:** Watterson HF channel, selective fading, auroral flutter, mistune and Doppler, satellite pass, fading (QSB), dropouts
-- **Other signals on the channel:** crosstalk (QRM) from a second picture you choose, carrier interference and mains hum, noise and static crackles
-- **Receiver and recording:** bandwidth filter, tape speed with wow and flutter, lossy codec, bit crush
-
-*Randomise* switches on two or three effects at gentle settings. The **seed** sets the random pattern of noise, crackles and dropouts.
-
-### Decoding
-
-- **Lock** follows each line's sync pulse; **Free-run** ignores it, so speed errors become slants and tears.
-- **Clock trim** and **H offset** shift the picture deliberately.
-- **Line AGC** re-levels baseband lines; **Auto-tune** cancels FM mistuning.
-
 ## Running it
 
 Open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). No server or install is needed.
 
-### Publishing on GitHub Pages
 
-1. Push this repository to GitHub.
-2. In the repository, go to **Settings › Pages**.
-3. Under *Build and deployment*, choose **Deploy from a branch**, pick your main branch and the **/ (root)** folder, and save.
+Run Online: [Here](https://sunposter.github.io/Sun-Harmonics/)
 
-After a minute the app is live at `https://<your-username>.github.io/<repository-name>/`.
 
 ## Development
 
@@ -72,8 +50,6 @@ After editing either file, rebuild and test (Node 18 or later; no dependencies):
 npm run build   # writes index.html
 npm test        # encode/decode round trips for every mode, header detection, WAV import, every effect
 ```
-
-Commit the rebuilt `index.html` so GitHub Pages serves the latest version.
 
 ### Limits
 
