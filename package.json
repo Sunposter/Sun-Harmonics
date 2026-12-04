@@ -1,0 +1,11 @@
+{
+  "name": "sun-harmonics",
+  "version": "1.0.0",
+  "description": "Turn images of any size into sound, damage the signal like a radio would, and decode it back into a picture.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/roundtrip.test.js"
+  }
+}
