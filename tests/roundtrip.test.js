@@ -97,5 +97,23 @@ check('decode cache gives identical pictures', () => {
   assert.ok(psnr(a.rgba, b.rgba) === Infinity);
 });
 
+
+for (const key of Object.keys(D.STD)) {
+  check('SSTV ' + D.STD[key].name + ': VIS code, timing and decode', () => {
+    const m = D.STD[key], src = testImage(400, 300);
+    const e = D.encode(src, { mode: 2, std: key, sr: 48000 });
+    const v = D.findVIS(e.signal, 48000);
+    assert.ok(v && v.std === key, 'VIS not recognised');
+    const S = D.stdSpec(key), expected = 0.91 + S.pre / 1000 + S.lines * S.lineMs / 1000;
+    assert.ok(Math.abs(e.signal.length / 48000 - expected) < 0.1, 'duration ' + (e.signal.length / 48000).toFixed(2) + ' s');
+    const pad = new Float32Array(e.signal.length + 5000); pad.set(e.signal, 5000);
+    const r = D.decode(pad, 48000, dec);
+    assert.strictEqual(r.source, 'header');
+    assert.ok(r.locked >= r.lines - 1, 'locked ' + r.locked + '/' + r.lines);
+    const ref = D.cropResize(src, m.w, m.h), q = psnr(ref.data, r.rgba);
+    assert.ok(q >= (m.fam === 'martin' || m.fam === 'scottie' ? 24 : 16), 'PSNR ' + q.toFixed(1));
+  });
+}
+
 if (failures) { console.log(`\n${failures} test(s) failed`); process.exit(1); }
 console.log('\nAll tests passed');

@@ -51,6 +51,7 @@ select,input[type=number],input[type=text]{width:100%;min-height:36px;padding:4p
 .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .seg button{flex:1;border:0;background:var(--well);padding:7px 4px;font-size:13px;cursor:pointer;min-height:36px}
 .seg button+button{border-left:1px solid var(--line)}
+#mode button{font-size:12.5px;padding:7px 2px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .btn{min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--well);border-radius:4px;cursor:pointer;font-weight:500;font-size:14px}
 .btn:hover{border-color:var(--ink)}
@@ -79,13 +80,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
 <section class="pn">
 <h2><span>2 · Encode <small id="encState"></small></span><button class="sect" id="resetEnc">Reset section</button></h2>
 <div class="btns" style="margin-bottom:6px" id="presets">
-<button class="btn" data-p="dense">Dense baseband</button><button class="btn" data-p="wide">Wide FM</button><button class="btn" data-p="classic">Classic SSTV</button>
+<button class="btn" data-p="dense">Dense baseband</button><button class="btn" data-p="wide">Wide FM</button><button class="btn" data-p="classic">Real SSTV</button>
 </div>
-<div class="row"><label>Mode</label><div class="seg" id="mode"><button data-v="0" aria-pressed="true">Baseband</button><button data-v="1" aria-pressed="false">FM</button></div></div>
+<div class="row"><label>Mode</label><div class="seg" id="mode"><button data-v="0" aria-pressed="true">Baseband</button><button data-v="1" aria-pressed="false">FM</button><button data-v="2" aria-pressed="false">SSTV</button></div></div>
 <div class="row" id="bandRow"><label>FM band</label><div class="seg" id="band"><button data-v="1" aria-pressed="true">Wide</button><button data-v="0" aria-pressed="false">Classic</button></div></div>
-<div class="row"><label for="color">Colour</label><select id="color"><option value="0">RGB · 3 scans</option><option value="1">YUV · half chroma</option><option value="2">Mono</option></select></div>
+<div class="row" id="stdRow"><label for="stdMode">SSTV mode</label><select id="stdMode"><optgroup label="Martin"><option value="M1" selected>Martin M1 · 320×256 · 1m 55s</option><option value="M2">Martin M2 · 320×256 · 59 s</option></optgroup><optgroup label="Scottie"><option value="S1">Scottie S1 · 320×256 · 1m 51s</option><option value="S2">Scottie S2 · 320×256 · 1m 12s</option><option value="SDX">Scottie DX · 320×256 · 4m 30s</option></optgroup><optgroup label="Robot"><option value="R36">Robot 36 · 320×240 · 37 s</option><option value="R72">Robot 72 · 320×240 · 1m 13s</option></optgroup><optgroup label="PD"><option value="PD50">PD-50 · 320×256 · 51 s</option><option value="PD90">PD-90 · 320×256 · 1m 31s</option><option value="PD120">PD-120 · 640×496 · 2m 07s</option><option value="PD160">PD-160 · 512×400 · 2m 42s</option><option value="PD180">PD-180 · 640×496 · 3m 08s</option><option value="PD240">PD-240 · 640×496 · 4m 09s</option><option value="PD290">PD-290 · 800×616 · 4m 50s</option></optgroup></select></div>
+<div class="row" id="colorRow"><label for="color">Colour</label><select id="color"><option value="0">RGB · 3 scans</option><option value="1">YUV · half chroma</option><option value="2">Mono</option></select></div>
 <div class="row"><label for="sr">Sample rate</label><select id="sr"><option>44100</option><option selected>48000</option><option>96000</option><option>192000</option></select></div>
-<div class="row w"><label for="spp">Density</label><div><input type="range" id="spp" min="1" max="32" step="0.25" value="1"><div class="mono" style="font-size:12px;color:var(--dim)"><span id="sppV">1</span> samples per pixel · lower = shorter, effects hit harder</div></div></div>
+<div class="row w" id="sppRow"><label for="spp">Density</label><div><input type="range" id="spp" min="1" max="32" step="0.25" value="1"><div class="mono" style="font-size:12px;color:var(--dim)"><span id="sppV">1</span> samples per pixel · lower = shorter, effects hit harder</div></div></div>
 <div class="read" id="est"></div>
 </section>
 
@@ -98,7 +100,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
 <label class="chk"><input type="checkbox" id="autotune"> Auto-tune (FM: cancel mistuning)</label>
 <details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">Manual parameters (no header)</summary>
 <label class="chk"><input type="checkbox" id="useMan"> Ignore header and use these</label>
-<div class="row"><label for="mMode">Mode</label><select id="mMode"><option value="0">Baseband</option><option value="1">FM wide</option><option value="2">FM classic</option></select></div>
+<div class="row"><label for="mMode">Mode</label><select id="mMode"><option value="0">Baseband</option><option value="1">FM wide</option><option value="2">FM classic</option><optgroup label="SSTV Martin"><option value="std:M1">Martin M1</option><option value="std:M2">Martin M2</option></optgroup><optgroup label="SSTV Scottie"><option value="std:S1">Scottie S1</option><option value="std:S2">Scottie S2</option><option value="std:SDX">Scottie DX</option></optgroup><optgroup label="SSTV Robot"><option value="std:R36">Robot 36</option><option value="std:R72">Robot 72</option></optgroup><optgroup label="SSTV PD"><option value="std:PD50">PD-50</option><option value="std:PD90">PD-90</option><option value="std:PD120">PD-120</option><option value="std:PD160">PD-160</option><option value="std:PD180">PD-180</option><option value="std:PD240">PD-240</option><option value="std:PD290">PD-290</option></optgroup></select></div>
 <div class="row"><label for="mColor">Colour</label><select id="mColor"><option value="0">RGB</option><option value="1">YUV</option><option value="2">Mono</option></select></div>
 <div class="row"><label for="mSr">Enc. rate</label><select id="mSr"><option>44100</option><option selected>48000</option><option>96000</option><option>192000</option></select></div>
 <div class="row"><label for="mW">Width</label><input type="number" id="mW" value="640" min="1" max="16383"></div>
@@ -197,6 +199,7 @@ var BB = { sync: -1.0, black: -0.5, white: 0.8 };
 var MAX_SAMPLES = 32e6;
 
 function bandParams(band, sr) {
+  if (band === 2) return { fSync: 1200, fBlack: 1500, fWhite: 2300, fc: 1900, lpf: 1600 };
   if (band === 0) return { fSync: 1200, fBlack: 1500, fWhite: 2300, fc: 1900, lpf: 1200 };
   return { fSync: 0.06 * sr, fBlack: 0.09 * sr, fWhite: 0.21 * sr, fc: 0.15 * sr, lpf: 0.11 * sr };
 }
@@ -221,6 +224,7 @@ function layout(p) {
 }
 function headerLength(sr) { return Math.round((HDR.leader + HDR.start + HDR.nbits * HDR.bit) * sr); }
 function estimate(p) {
+  if (p.mode === 2) { var S = stdSpec(p.std), n = Math.ceil((VIS_MS + S.pre + S.lines * S.lineMs + 50) * p.sr / 1000); return { samples: n, seconds: n / p.sr, lineLen: S.lineMs * p.sr / 1000 }; }
   var L = layout(p), n = headerLength(p.sr) + L.lineLen * p.h + Math.round(0.05 * p.sr);
   return { samples: n, seconds: n / p.sr, lineLen: L.lineLen, layout: L };
 }
@@ -355,6 +359,7 @@ function makePlanes(img, color) {
   return P;
 }
 function encode(img, o) {
+  if (o.mode === 2) return encodeStd(img, o);
   var p = { mode: o.mode, band: o.band || 0, color: o.color, sr: o.sr, spp: o.spp, w: img.w, h: img.h };
   var L = layout(p), est = estimate(p);
   if (est.samples > MAX_SAMPLES) throw new Error('Signal would be ' + (est.samples / 1e6).toFixed(1) + 'M samples; limit is ' + MAX_SAMPLES / 1e6 + 'M. Reduce size or density.');
@@ -462,11 +467,24 @@ function cget(pc, H, cw, yy, c0, c1, tt) { yy = yy < 0 ? 0 : yy > H - 1 ? H - 1 
 function decode(x, xsr, d) {
   // d: {known, manual, useManual, lock, ppm, hoff, lineAgc, autotune}
   var cache = d.cache || null, hdr = null, p, start, shift = 0, gain = 1, src = 'header';
-  if (!d.useManual) { if (cache && cache.hx === x) hdr = cache.hdr; else { hdr = findHeader(x, xsr); if (cache) { cache.hx = x; cache.hdr = hdr; } } }
+  if (!d.useManual) {
+    if (cache && cache.hx === x) hdr = cache.hdr;
+    else {
+      var vis = function () { var r = findVIS(x, xsr); return r ? { params: stdParams(r.std, xsr), dataStart: r.dataStart, shift: r.shift, amp: r.amp } : null; };
+      hdr = d.known && d.known.params.mode === 2 ? (vis() || findHeader(x, xsr)) : (findHeader(x, xsr) || vis());
+      if (cache) { cache.hx = x; cache.hdr = hdr; }
+    }
+  }
   if (hdr) { p = hdr.params; start = hdr.dataStart; shift = hdr.shift; gain = hdr.amp / HDR.amp; }
   else if (!d.useManual && d.known) { p = d.known.params; start = Math.round(d.known.dataStart * xsr / p.sr); src = 'assumed'; }
   else if (d.manual) { p = d.manual; start = Math.round((d.manual.startSec || 0) * xsr); src = 'manual'; }
   else return { error: 'No header found. Enter parameters manually.' };
+  if (p.mode === 2) {
+    p = stdParams(p.std, xsr);
+    var sh2 = d.autotune ? shift : 0, key2 = 'std|' + sh2 + '|' + xsr, v2;
+    if (cache && cache.vx === x && cache.vkey === key2) v2 = cache.v; else { v2 = demodFM(x, xsr, 2, sh2); if (cache) { cache.vx = x; cache.vkey = key2; cache.v = v2; } }
+    return decodeStd(v2, xsr, p, start, d, shift, src);
+  }
   if (!p.sr) p.sr = xsr;
   var sr = p.sr, sig = x, startE = start;
   if (xsr !== sr) { sig = resampleLinear(x, xsr, sr); startE = Math.round(start * sr / xsr); }
@@ -850,7 +868,164 @@ function zipStore(name, data) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, 1, true); e.setUint16(10, 1, true); e.setUint32(12, ch.byteLength, true); e.setUint32(16, lh.byteLength + sz, true);
   return [lh, u8, ch, eo];
 }
-if (typeof module !== 'undefined') module.exports = { resizeRGBA: resizeRGBA, encode: encode, decode: decode, applyFx: applyFx, findHeader: findHeader, estimate: estimate, writeWav: writeWav, readWav: readWav, spectrogram: spectrogram, zipStore: zipStore, crc32: crc32 };
+
+/* ---------- standard SSTV modes (real timings + VIS, decodable by MMSSTV/QSSTV/slowrx) ---------- */
+var STD = {
+  M1: { name: 'Martin M1', vis: 44, fam: 'martin', w: 320, h: 256, T: 146.432 },
+  M2: { name: 'Martin M2', vis: 40, fam: 'martin', w: 320, h: 256, T: 73.216 },
+  S1: { name: 'Scottie S1', vis: 60, fam: 'scottie', w: 320, h: 256, T: 138.24 },
+  S2: { name: 'Scottie S2', vis: 56, fam: 'scottie', w: 320, h: 256, T: 88.064 },
+  SDX: { name: 'Scottie DX', vis: 76, fam: 'scottie', w: 320, h: 256, T: 345.6 },
+  R36: { name: 'Robot 36', vis: 8, fam: 'r36', w: 320, h: 240 },
+  R72: { name: 'Robot 72', vis: 12, fam: 'r72', w: 320, h: 240 },
+  PD50: { name: 'PD-50', vis: 93, fam: 'pd', w: 320, h: 256, px: 0.286 },
+  PD90: { name: 'PD-90', vis: 99, fam: 'pd', w: 320, h: 256, px: 0.532 },
+  PD120: { name: 'PD-120', vis: 95, fam: 'pd', w: 640, h: 496, px: 0.19 },
+  PD160: { name: 'PD-160', vis: 98, fam: 'pd', w: 512, h: 400, px: 0.382 },
+  PD180: { name: 'PD-180', vis: 96, fam: 'pd', w: 640, h: 496, px: 0.286 },
+  PD240: { name: 'PD-240', vis: 97, fam: 'pd', w: 640, h: 496, px: 0.382 },
+  PD290: { name: 'PD-290', vis: 94, fam: 'pd', w: 800, h: 616, px: 0.286 }
+};
+var VIS_MS = 910;
+// one transmitted line as segments in ms: {ms, f} tone or {ms, ch, px} scan; 'sep36' = Robot 36 separator (1500 even / 2300 odd)
+function stdSpec(key) {
+  var m = STD[key], s = [], syncOff = 0, rows = 1, pre = 0;
+  if (m.fam === 'martin') s = [{ ms: 4.862, f: 1200 }, { ms: 0.572, f: 1500 }, { ms: m.T, ch: 'g', px: m.w }, { ms: 0.572, f: 1500 }, { ms: m.T, ch: 'b', px: m.w }, { ms: 0.572, f: 1500 }, { ms: m.T, ch: 'r', px: m.w }, { ms: 0.572, f: 1500 }];
+  else if (m.fam === 'scottie') { s = [{ ms: 1.5, f: 1500 }, { ms: m.T, ch: 'g', px: m.w }, { ms: 1.5, f: 1500 }, { ms: m.T, ch: 'b', px: m.w }, { ms: 9, f: 1200 }, { ms: 1.5, f: 1500 }, { ms: m.T, ch: 'r', px: m.w }]; syncOff = 3 + 2 * m.T; pre = 9; }
+  else if (m.fam === 'r36') s = [{ ms: 9, f: 1200 }, { ms: 3, f: 1500 }, { ms: 88, ch: 'y', px: m.w }, { ms: 4.5, f: 'sep36' }, { ms: 1.5, f: 1900 }, { ms: 44, ch: 'c', px: m.w / 2 }];
+  else if (m.fam === 'r72') s = [{ ms: 9, f: 1200 }, { ms: 3, f: 1500 }, { ms: 138, ch: 'y', px: m.w }, { ms: 4.5, f: 1500 }, { ms: 1.5, f: 1900 }, { ms: 69, ch: 'v', px: m.w / 2 }, { ms: 4.5, f: 2300 }, { ms: 1.5, f: 1900 }, { ms: 69, ch: 'u', px: m.w / 2 }];
+  else { var T = m.px * m.w; s = [{ ms: 20, f: 1200 }, { ms: 2.08, f: 1500 }, { ms: T, ch: 'y0', px: m.w }, { ms: T, ch: 'v', px: m.w }, { ms: T, ch: 'u', px: m.w }, { ms: T, ch: 'y1', px: m.w }]; rows = 2; }
+  var t = 0; s.forEach(function (g) { g.t = t; t += g.ms; });
+  return { m: m, segs: s, lineMs: t, syncOff: syncOff, syncMs: s.filter(function (g) { return g.f === 1200; })[0].ms, rows: rows, lines: m.h / rows, pre: pre };
+}
+function stdParams(key, sr) { var S = stdSpec(key), sc = S.segs.filter(function (g) { return g.ch; })[0]; return { mode: 2, std: key, band: 0, color: 0, sr: sr, w: S.m.w, h: S.m.h, spp: +(sc.ms / sc.px * sr / 1000).toFixed(2) }; }
+function timing(p) {
+  if (p.mode === 2) { var S = stdSpec(p.std); return { start: (VIS_MS + S.pre) * p.sr / 1000, lineLen: S.lineMs * p.sr / 1000, rows: S.rows, lines: S.lines }; }
+  return { start: headerLength(p.sr), lineLen: layout(p).lineLen, rows: 1, lines: p.h };
+}
+function cropResize(img, W, H) {
+  var ar = W / H, iar = img.w / img.h, cw = img.w, ch = img.h, cx = 0, cy = 0;
+  if (iar > ar) { cw = Math.round(img.h * ar); cx = Math.floor((img.w - cw) / 2); } else if (iar < ar) { ch = Math.round(img.w / ar); cy = Math.floor((img.h - ch) / 2); }
+  if (cx || cy || cw !== img.w || ch !== img.h) { var d = new Uint8ClampedArray(cw * ch * 4); for (var y = 0; y < ch; y++) d.set(img.data.subarray(((y + cy) * img.w + cx) * 4, ((y + cy) * img.w + cx + cw) * 4), y * cw * 4); img = { w: cw, h: ch, data: d }; }
+  return resizeRGBA(img, W, H);
+}
+function encodeStd(img, o) {
+  var S = stdSpec(o.std), m = S.m, sr = o.sr, p = stdParams(o.std, sr), im = cropResize(img, m.w, m.h), D = im.data, W = m.w, H = m.h;
+  var total = VIS_MS + S.pre + S.lines * S.lineMs + 50, N = Math.ceil(total * sr / 1000);
+  if (N > MAX_SAMPLES) throw new Error('Signal would be ' + (N / 1e6).toFixed(1) + 'M samples; limit is ' + MAX_SAMPLES / 1e6 + 'M. Lower the sample rate.');
+  var out = new Float32Array(N), fv = function (f) { return (f - 1500) / 800; };
+  function fill(t0, t1, v) { var a = Math.round(t0 * sr / 1000), b = Math.min(N, Math.round(t1 * sr / 1000)); for (var n = a; n < b; n++) out[n] = v; }
+  // VIS: leader, break, leader, start bit, 7 data bits LSB first (1 = 1100 Hz), even parity, stop bit
+  var t = 0, bits = [], ones = 0; for (var i = 0; i < 7; i++) { var b = (m.vis >> i) & 1; bits.push(b); ones += b; } bits.push(ones & 1);
+  fill(0, 300, fv(1900)); fill(300, 310, fv(1200)); fill(310, 610, fv(1900)); fill(610, 640, fv(1200));
+  for (i = 0; i < 8; i++) fill(640 + i * 30, 670 + i * 30, fv(bits[i] ? 1100 : 1300));
+  fill(880, 910, fv(1200)); t = VIS_MS;
+  if (S.pre) { fill(t, t + S.pre, fv(1200)); t += S.pre; }
+  // colour planes
+  var P = {}, Np = W * H;
+  function rgb(k) { return [D[k * 4], D[k * 4 + 1], D[k * 4 + 2]]; }
+  if (m.fam === 'martin' || m.fam === 'scottie') { P.r = new Float32Array(Np); P.g = new Float32Array(Np); P.b = new Float32Array(Np); for (i = 0; i < Np; i++) { P.r[i] = D[i * 4] / 255; P.g[i] = D[i * 4 + 1] / 255; P.b[i] = D[i * 4 + 2] / 255; } }
+  else {
+    P.Y = new Float32Array(Np); P.V = new Float32Array(Np); P.U = new Float32Array(Np);
+    for (i = 0; i < Np; i++) { var c = rgb(i); P.Y[i] = (16 + (65.738 * c[0] + 129.057 * c[1] + 25.064 * c[2]) / 256) / 255; P.V[i] = (128 + (112.439 * c[0] - 94.154 * c[1] - 18.285 * c[2]) / 256) / 255; P.U[i] = (128 + (-37.945 * c[0] - 74.494 * c[1] + 112.439 * c[2]) / 256) / 255; }
+  }
+  function rowVal(plane, row, px, frac) { var x = frac * px - 0.5; if (x < 0) x = 0; if (x > px - 1) x = px - 1; var x0 = x | 0, x1 = Math.min(x0 + 1, px - 1), f = x - x0; return plane[row * W + Math.min(W - 1, Math.floor(x0 * W / px))] * (1 - f) + plane[row * W + Math.min(W - 1, Math.floor(x1 * W / px))] * f; }
+  function pairAvg(plane, y0) { var a = new Float32Array(W), y1 = Math.min(H - 1, y0 + 1); for (var x = 0; x < W; x++) a[x] = (plane[y0 * W + x] + plane[y1 * W + x]) / 2; return a; }
+  for (var L = 0; L < S.lines; L++) {
+    var t0 = t + L * S.lineMs;
+    for (var s = 0; s < S.segs.length; s++) {
+      var g = S.segs[s], a = Math.round((t0 + g.t) * sr / 1000), e = Math.min(N, Math.round((t0 + g.t + g.ms) * sr / 1000));
+      if (g.f) { var f = g.f === 'sep36' ? (L & 1 ? 2300 : 1500) : g.f; for (var n = a; n < e; n++) out[n] = fv(f); continue; }
+      var plane, row = L, src = null;
+      if (g.ch === 'r' || g.ch === 'g' || g.ch === 'b') plane = P[g.ch];
+      else if (g.ch === 'y') plane = P.Y;
+      else if (g.ch === 'y0') { plane = P.Y; row = 2 * L; } else if (g.ch === 'y1') { plane = P.Y; row = 2 * L + 1; }
+      else if (m.fam === 'pd') src = pairAvg(g.ch === 'v' ? P.V : P.U, 2 * L);
+      else if (g.ch === 'c') src = pairAvg(L & 1 ? P.U : P.V, L & ~1);
+      else src = pairAvg(g.ch === 'v' ? P.V : P.U, L & ~1);
+      var len = e - a;
+      for (n = a; n < e; n++) {
+        var fr = (n - a + 0.5) / len;
+        if (src) { var xx = fr * W - 0.5; if (xx < 0) xx = 0; if (xx > W - 1) xx = W - 1; var i0 = xx | 0, i1 = Math.min(i0 + 1, W - 1), ff = xx - i0; out[n] = src[i0] * (1 - ff) + src[i1] * ff; }
+        else out[n] = rowVal(plane, row, W, fr);
+      }
+    }
+  }
+  var ph = 0, kf = 2 * Math.PI / sr, end = Math.round((t + S.lines * S.lineMs) * sr / 1000);
+  for (var q = 0; q < N; q++) { if (q >= end) { out[q] = 0; continue; } ph += kf * (1500 + out[q] * 800); out[q] = 0.7 * Math.sin(ph); if (ph > 1e4) ph %= 2 * Math.PI; }
+  return { signal: out, params: p, dataStart: (VIS_MS + S.pre) * sr / 1000, lineLen: S.lineMs * sr / 1000 };
+}
+function findVIS(x, sr) {
+  var W = Math.round(0.01 * sr), hop = Math.round(W / 2), maxScan = Math.min(x.length - W, Math.round(sr * 12)), run = 0, runStart = -1, fs = [];
+  for (var p = 0; p < maxScan; p += hop) {
+    var ms = meanSq(x, p, W), best = 0, bf = 0;
+    if (ms > 1e-7) for (var f = 1600; f <= 2200; f += 25) { var e = goertzel(x, p, W, f, sr); if (e > best) { best = e; bf = f; } }
+    var ok = ms > 1e-7 && best > 0.45 * 2 * ms && (run === 0 || Math.abs(bf - fs[fs.length - 1]) <= 50);
+    if (ok) { if (run === 0) { runStart = p; fs = []; } run++; fs.push(bf); }
+    if ((!ok || p + hop >= maxScan) && run >= 16) { var r = tryVIS(x, sr, runStart, p, fs); if (r) return r; }
+    if (!ok) run = 0;
+  }
+  return null;
+}
+function tryVIS(x, sr, runStart, runEnd, fs) {
+  var sorted = fs.slice().sort(function (a, b) { return a - b; }), coarse = sorted[sorted.length >> 1];
+  var mid = Math.round((runStart + runEnd) / 2), WL = Math.min(Math.round(0.1 * sr), runEnd - runStart), best = 0, fL = coarse;
+  for (var f = coarse - 40; f <= coarse + 40; f += 2) { var e = goertzel(x, mid - (WL >> 1), WL, f, sr); if (e > best) { best = e; fL = f; } }
+  var sh = fL - 1900, f12 = 1200 + sh, W2 = Math.round(0.008 * sr), step = Math.max(1, Math.round(sr / 8000)), bq = -1, bs = -1e9;
+  function score(q) { return goertzel(x, q, W2, f12, sr) + goertzel(x, q - W2, W2, fL, sr) - goertzel(x, q, W2, fL, sr) - goertzel(x, q - W2, W2, f12, sr); }
+  for (var q = runEnd - Math.round(0.03 * sr); q <= runEnd + Math.round(0.03 * sr); q += step) { var sc = score(q); if (sc > bs) { bs = sc; bq = q; } }
+  for (var q2 = bq - step; q2 <= bq + step; q2++) { var s2 = score(q2); if (s2 > bs) { bs = s2; bq = q2; } }
+  var bw = Math.round(0.03 * sr), cw = Math.round(0.018 * sr);
+  function win(t) { return bq + Math.round(t * sr) + Math.round(0.006 * sr); }
+  if (goertzel(x, win(0), cw, f12, sr) < goertzel(x, win(0), cw, fL, sr)) return null; // start bit must be 1200
+  var code = 0, ones = 0;
+  for (var i = 0; i < 8; i++) { var a = win(0.03 + i * 0.03), b1 = goertzel(x, a, cw, 1100 + sh, sr), b0 = goertzel(x, a, cw, 1300 + sh, sr), bit = b1 > b0 ? 1 : 0; if (i < 7) code |= bit << i; ones += bit; }
+  if (ones & 1) return null;
+  if (goertzel(x, win(0.27), cw, f12, sr) < goertzel(x, win(0.27), cw, fL, sr)) return null;
+  for (var k in STD) if (STD[k].vis === code) { var S = stdSpec(k); return { std: k, dataStart: bq + Math.round((0.3 + S.pre / 1000) * sr), shift: sh, amp: Math.sqrt(best) }; }
+  return null;
+}
+function decodeStd(v, sr, p, start, d, shift, src) {
+  var S = stdSpec(p.std), m = S.m, W = m.w, H = m.h, k = sr / 1000, scale = 1 + (d.ppm || 0) * 1e-6, LL = S.lineMs * k * scale, N = v.length;
+  var sl = Math.round(S.syncMs * k), so = S.syncOff * k * scale, porch = Math.max(4, Math.round(1.5 * k)), R = Math.round(sl * 2 + S.lineMs * k * 0.02), expC = 0.375;
+  var hoffS = (d.hoff || 0) * (S.segs.filter(function (g) { return g.ch; })[0].ms / W) * k;
+  var planes = {}; S.segs.forEach(function (g) { if (g.ch && !planes[g.ch]) planes[g.ch] = new Float32Array(g.px * S.lines); });
+  var pos = start, locked = 0;
+  function wmean(a, len) { var s = 0, e = Math.min(N, a + len), c = 0; for (var i = Math.max(0, a); i < e; i++) { s += v[i]; c++; } return c ? s / c : 0; }
+  for (var L = 0; L < S.lines; L++) {
+    var st = L === 0 ? start : pos + LL;
+    if (d.lock) {
+      var exp = st + so, a = Math.max(0, Math.round(exp - R)), b = Math.round(exp + R), sum = 0, best = 1e9, bq = -1;
+      if (b + sl < N && a < b) {
+        for (var i = a; i < a + sl; i++) sum += v[i];
+        for (var q = a; q <= b; q++) { if (sum < best) { best = sum; bq = q; } sum += v[q + sl] - v[q]; }
+        if (wmean(bq + sl + 1, porch - 2) - best / sl > expC * 0.45) { st = bq - so; locked++; }
+      }
+    }
+    pos = st;
+    for (var s = 0; s < S.segs.length; s++) {
+      var g = S.segs[s]; if (!g.ch) continue;
+      var o = st + g.t * k * scale + hoffS, spx = g.ms * k * scale / g.px, pl = planes[g.ch], row = L * g.px;
+      for (var xx = 0; xx < g.px; xx++) {
+        var i0 = Math.round(o + xx * spx), i1 = Math.round(o + (xx + 1) * spx); if (i1 <= i0) i1 = i0 + 1;
+        var acc = 0, cnt = 0; for (var ii = i0; ii < i1; ii++) if (ii >= 0 && ii < N) { acc += v[ii]; cnt++; }
+        pl[row + xx] = cnt ? acc / cnt : 0;
+      }
+    }
+  }
+  var rgba = new Uint8ClampedArray(W * H * 4);
+  function put(y, x, R0, G0, B0) { var o = (y * W + x) * 4; rgba[o] = R0 * 255; rgba[o + 1] = G0 * 255; rgba[o + 2] = B0 * 255; rgba[o + 3] = 255; }
+  function yuv(Y, V, U) { Y = Y * 255 - 16; V = V * 255 - 128; U = U * 255 - 128; return [(1.164 * Y + 1.596 * V) / 255, (1.164 * Y - 0.813 * V - 0.391 * U) / 255, (1.164 * Y + 2.018 * U) / 255]; }
+  function ch(plane, px, line, x) { line = line < 0 ? 0 : line >= S.lines ? S.lines - 1 : line; var f = (x + 0.5) * px / W - 0.5; if (f < 0) f = 0; if (f > px - 1) f = px - 1; var a = f | 0, b = Math.min(a + 1, px - 1), t = f - a; return plane[line * px + a] * (1 - t) + plane[line * px + b] * t; }
+  var y, x, c;
+  if (m.fam === 'martin' || m.fam === 'scottie') { for (y = 0; y < H; y++) for (x = 0; x < W; x++) put(y, x, planes.r[y * W + x], planes.g[y * W + x], planes.b[y * W + x]); }
+  else if (m.fam === 'pd') { for (y = 0; y < H; y++) { var Lp = y >> 1, yp = y & 1 ? planes.y1 : planes.y0; for (x = 0; x < W; x++) { c = yuv(yp[Lp * W + x], planes.v[Lp * W + x], planes.u[Lp * W + x]); put(y, x, c[0], c[1], c[2]); } } }
+  else if (m.fam === 'r72') { for (y = 0; y < H; y++) for (x = 0; x < W; x++) { c = yuv(planes.y[y * W + x], ch(planes.v, W / 2, y, x), ch(planes.u, W / 2, y, x)); put(y, x, c[0], c[1], c[2]); } }
+  else { var cp = W / 2; for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var V, U; if (y & 1) { U = ch(planes.c, cp, y, x); V = y + 1 < H ? (ch(planes.c, cp, y - 1, x) + ch(planes.c, cp, y + 1, x)) / 2 : ch(planes.c, cp, y - 1, x); } else { V = ch(planes.c, cp, y, x); U = y > 0 && y + 1 < H ? (ch(planes.c, cp, y - 1, x) + ch(planes.c, cp, y + 1, x)) / 2 : ch(planes.c, cp, y > 0 ? y - 1 : y + 1, x); } c = yuv(planes.y[y * W + x], V, U); put(y, x, c[0], c[1], c[2]); } }
+  return { w: W, h: H, rgba: rgba, params: p, source: src, locked: locked, shift: shift, lineLen: LL, lines: S.lines };
+}
+
+if (typeof module !== 'undefined') module.exports = { cropResize: cropResize, STD: STD, stdSpec: stdSpec, timing: timing, findVIS: findVIS, resizeRGBA: resizeRGBA, encode: encode, decode: decode, applyFx: applyFx, findHeader: findHeader, estimate: estimate, writeWav: writeWav, readWav: readWav, spectrogram: spectrogram, zipStore: zipStore, crc32: crc32 };
 
 </script>
 <script>
@@ -861,19 +1036,19 @@ const WORKER_GLUE = `
 var S={src:null,sr:0,known:null,proc:null,hdr:null,xtImg:null,xtKey:'',xt:null,xtVer:0,fxKey:null,dc:{},peak:0};
 onmessage=function(e){var m=e.data;try{
  if(m.type==='encode'){var r=encode(m.img,m.opts);S.src=r.signal;S.sr=r.params.sr;S.known={params:r.params,dataStart:r.dataStart};S.proc=null;S.fxKey=null;S.dc={};postMessage({type:'encoded',id:m.id,len:r.signal.length,sr:S.sr,params:r.params});}
- else if(m.type==='import'){S.src=m.samples;S.sr=m.sr;S.known=null;S.proc=null;S.fxKey=null;S.dc={};var h=findHeader(m.samples,m.sr);S.hdr=h?h.params:null;postMessage({type:'imported',id:m.id,len:m.samples.length,sr:m.sr,params:h?h.params:null});}
+ else if(m.type==='import'){S.src=m.samples;S.sr=m.sr;S.known=null;S.proc=null;S.fxKey=null;S.dc={};var h=findHeader(m.samples,m.sr);if(!h){var vh=findVIS(m.samples,m.sr);if(vh)h={params:stdParams(vh.std,m.sr)};}S.hdr=h?h.params:null;postMessage({type:'imported',id:m.id,len:m.samples.length,sr:m.sr,params:h?h.params:null});}
  else if(m.type==='setXt'){S.xtImg=m.img;S.xtVer++;S.fxKey=null;postMessage({type:'ok',id:m.id});}
  else if(m.type==='process'){
   if(!S.src)return;var t0=Date.now(),any=false;for(var k in m.fx)if(m.fx[k].on)any=true;
   var pp0=S.known?S.known.params:S.hdr;
-  if(m.fx.crosstalk&&m.fx.crosstalk.on&&S.xtImg&&pp0){var key=JSON.stringify(pp0)+'|'+S.xtVer;if(key!==S.xtKey){var ex=encode(resizeRGBA(S.xtImg,pp0.w,pp0.h),pp0);var xs=ex.signal;xs.fill(0,0,ex.dataStart);if(pp0.sr!==S.sr)xs=resampleLinear(xs,pp0.sr,S.sr);S.xt=xs;S.xtKey=key;}}
+  if(m.fx.crosstalk&&m.fx.crosstalk.on&&S.xtImg&&pp0){var key=JSON.stringify(pp0)+'|'+S.xtVer;if(key!==S.xtKey){var ex=encode(resizeRGBA(S.xtImg,pp0.w,pp0.h),pp0);var xs=ex.signal;xs.fill(0,0,Math.round(ex.dataStart));if(pp0.sr!==S.sr)xs=resampleLinear(xs,pp0.sr,S.sr);S.xt=xs;S.xtKey=key;}}
   var onFx={};for(var k2 in m.fx)if(m.fx[k2].on)onFx[k2]=m.fx[k2];
   var fxKey=JSON.stringify(onFx)+'|'+(any?m.seed:0)+'|'+S.xtVer,fresh=fxKey!==S.fxKey||!S.proc;
   var x=fresh?(any?applyFx(S.src,S.sr,m.fx,m.seed,{xt:S.xt}):S.src):S.proc;
   if(fresh){S.proc=x;S.fxKey=fxKey;var pk=0;for(var ii=0;ii<x.length;ii+=7){var av=x[ii]<0?-x[ii]:x[ii];if(av>pk)pk=av;}S.peak=pk;}
   var t1=Date.now();
   var dd=Object.assign({},m.dec,{known:S.known,cache:S.dc});var r=decode(x,S.sr,dd);var t2=Date.now();
-  var sp=null,tr=[];if(fresh){var pp=r.params||(S.known&&S.known.params);var maxF=pp&&pp.mode===1&&pp.band===0?Math.min(S.sr/2,4000):S.sr/2;sp=spectrogram(x,S.sr,maxF,1024,200);tr.push(sp.data.buffer);}
+  var sp=null,tr=[];if(fresh){var pp=r.params||(S.known&&S.known.params);var maxF=pp&&(pp.mode===2||pp.mode===1&&pp.band===0)?Math.min(S.sr/2,4000):S.sr/2;sp=spectrogram(x,S.sr,maxF,1024,200);tr.push(sp.data.buffer);}
   if(r.rgba)tr.push(r.rgba.buffer);
   postMessage({type:'processed',id:m.id,dec:r,spec:sp,len:x.length,sr:S.sr,fxMs:fresh?t1-t0:0,decMs:t2-t1},tr);
  }
@@ -1013,16 +1188,18 @@ $('fXt').onchange = e => { loadXtFile(e.target.files[0]); e.target.value = ''; }
 }
 
 /* ---------- encode options ---------- */
-function encOpts() { return { mode: +segVal('mode'), band: +segVal('band'), color: +$('color').value, sr: +$('sr').value, spp: +$('spp').value }; }
-function syncEncUI() { $('bandRow').style.display = segVal('mode') === '1' ? '' : 'none'; $('sppV').textContent = $('spp').value; updateEstimate(); }
+function encOpts() { return { mode: +segVal('mode'), band: +segVal('band'), color: +$('color').value, sr: +$('sr').value, spp: +$('spp').value, std: $('stdMode').value }; }
+function syncEncUI() { const md = segVal('mode'); $('bandRow').style.display = md === '1' ? '' : 'none'; $('stdRow').style.display = md === '2' ? '' : 'none'; $('colorRow').style.display = $('sppRow').style.display = md === '2' ? 'none' : ''; $('sppV').textContent = $('spp').value; updateEstimate(); }
 function updateEstimate() {
   if (!img) return;
   const o = encOpts(), p = Object.assign({}, o, { w: img.w, h: img.h }), e = estimate(p), mb = e.samples * 2 / 1048576, over = e.samples > MAX_SAMPLES;
   const t = e.seconds, dur = t >= 60 ? Math.floor(t / 60) + 'm ' + (t % 60).toFixed(0).padStart(2, '0') + 's' : t.toFixed(2) + 's';
+  if (o.mode === 2) { const m = STD[o.std]; $('est').innerHTML = `<b>${m.name}</b>: ${m.w}×${m.h}, picture cropped to fit<br><b${over ? ' class="warn"' : ''}>${dur}</b> of audio · ${(e.samples / 1e6).toFixed(2)}M samples · ${mb.toFixed(1)} MB WAV<br>Standard timings and VIS code: decodable by MMSSTV, QSSTV, slowrx and phone SSTV apps` + (over ? `<br><span class="warn">Over the ${MAX_SAMPLES / 1e6}M-sample limit: lower the sample rate.</span>` : ''); return !over; }
   $('est').innerHTML = `<b>${img.w}×${img.h}</b> → <b${over ? ' class="warn"' : ''}>${dur}</b> of audio<br>${(e.samples / 1e6).toFixed(2)}M samples · ${mb.toFixed(1)} MB as 16-bit WAV<br>line ${(e.lineLen / o.sr * 1000).toFixed(2)} ms · ${(o.sr / e.lineLen).toFixed(1)} lines/s` + (over ? `<br><span class="warn">Over the ${MAX_SAMPLES / 1e6}M-sample limit: lower the density or size.</span>` : '');
   return !over;
 }
-seg('mode', v => { $('spp').value = v === '1' && segVal('band') === '0' ? 20 : 1; syncEncUI(); reencode(); });
+seg('mode', v => { if (v !== '2') $('spp').value = v === '1' && segVal('band') === '0' ? 20 : 1; syncEncUI(); reencode(); });
+$('stdMode').onchange = () => { syncEncUI(); reencode(); };
 seg('band', v => { $('spp').value = v === '0' ? 20 : 1; syncEncUI(); reencode(); });
 ['color', 'sr'].forEach(id => $(id).onchange = () => { syncEncUI(); reencode(); });
 $('spp').oninput = () => { syncEncUI(); reencodeDebounced(); };
@@ -1030,7 +1207,7 @@ $('presets').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
   if (p === 'dense') { setSeg('mode', 0); $('spp').value = 1; $('color').value = 0; }
   if (p === 'wide') { setSeg('mode', 1); setSeg('band', 1); $('spp').value = 1; $('color').value = 1; }
-  if (p === 'classic') { setSeg('mode', 1); setSeg('band', 0); $('spp').value = 20; $('color').value = 1; if (baseImg && Math.max(baseImg.w, baseImg.h) > 320) { $('maxSize').value = 320; applySize(); } }
+  if (p === 'classic') { setSeg('mode', 2); $('stdMode').value = 'M1'; }
   syncEncUI(); reencode();
 };
 
@@ -1089,16 +1266,16 @@ async function reencode() {
   if (!img || !updateEstimate()) return;
   const o = encOpts(); setBusy(true); $('encState').textContent = 'encoding…';
   try {
-    const t = performance.now(), r = await call({ type: 'encode', img: { w: img.w, h: img.h, data: img.data }, opts: o });
-    hasSignal = true; imported = false; known = r.params; sigInfo = { sr: r.sr, spp: r.params.spp, lineLen: layout(r.params).lineLen, len: r.len };
+    const si = o.mode === 2 && baseImg ? baseImg : img, t = performance.now(), r = await call({ type: 'encode', img: { w: si.w, h: si.h, data: si.data }, opts: o });
+    hasSignal = true; imported = false; known = r.params; sigInfo = { sr: r.sr, spp: r.params.spp, lineLen: timing(r.params).lineLen, len: r.len };
     $('encState').textContent = ((performance.now() - t) / 1000).toFixed(2) + ' s'; fillManual(r.params); updateLabels(); process(true);
   } catch (e) { status('Encode failed: ' + e.message); setBusy(false); $('encState').textContent = ''; }
 }
 function schedule() { clearTimeout(procTimer); procTimer = setTimeout(() => process(), 120); }
 function decOpts() {
-  const mm = +$('mMode').value;
+  const mv = $('mMode').value, mm = +mv, isStd = mv.startsWith('std:');
   return { lock: segVal('lock') === '1', ppm: +$('ppm').value, hoff: +$('hoff').value, lineAgc: $('agc').checked, autotune: $('autotune').checked, useManual: $('useMan').checked,
-    manual: { mode: mm ? 1 : 0, band: mm === 2 ? 0 : 1, color: +$('mColor').value, sr: +$('mSr').value, w: +$('mW').value | 0, h: +$('mH').value | 0, spp: Math.max(1, +$('mSpp').value), startSec: +$('mStart').value } };
+    manual: isStd ? { mode: 2, std: mv.slice(4), startSec: +$('mStart').value } : { mode: mm ? 1 : 0, band: mm === 2 ? 0 : 1, color: +$('mColor').value, sr: +$('mSr').value, w: +$('mW').value | 0, h: +$('mH').value | 0, spp: Math.max(1, +$('mSpp').value), startSec: +$('mStart').value } };
 }
 async function process(force) {
   if (!hasSignal) return;
@@ -1113,15 +1290,15 @@ async function process(force) {
       const c = $('cD'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(d.rgba, d.w, d.h), 0, 0); c.classList.toggle('small', d.w < 400);
       const src = { header: 'header found', assumed: 'header lost · using encode settings', manual: 'manual settings' }[d.source];
       $('decTag').textContent = 'Decoded · ' + d.w + '×' + d.h;
-      const p = d.params, modeName = p.mode ? 'FM ' + (p.band ? 'wide' : 'classic') : 'baseband', colName = ['RGB', 'YUV', 'mono'][p.color];
-      status(`${src} · ${modeName} ${colName} @ ${p.sr} Hz, ${p.spp} spp · sync ${segVal('lock') === '1' ? d.locked + '/' + d.h + ' lines locked' : 'free-run'}${Math.abs(d.shift) > 3 ? ' · tuning ' + (d.shift > 0 ? '+' : '') + d.shift.toFixed(0) + ' Hz' : ''} · ${(r.len / r.sr).toFixed(2)} s audio · fx ${r.fxMs} ms, decode ${r.decMs} ms`);
+      const p = d.params, modeName = p.mode === 2 ? 'SSTV ' + STD[p.std].name : p.mode ? 'FM ' + (p.band ? 'wide' : 'classic') : 'baseband', colName = p.mode === 2 ? '(' + p.w + '×' + p.h + ')' : ['RGB', 'YUV', 'mono'][p.color];
+      status(`${src} · ${modeName} ${colName} @ ${p.sr} Hz${p.mode === 2 ? '' : ', ' + p.spp + ' spp'} · sync ${segVal('lock') === '1' ? d.locked + '/' + (d.lines || d.h) + ' lines locked' : 'free-run'}${Math.abs(d.shift) > 3 ? ' · tuning ' + (d.shift > 0 ? '+' : '') + d.shift.toFixed(0) + ' Hz' : ''} · ${(r.len / r.sr).toFixed(2)} s audio · fx ${r.fxMs} ms, decode ${r.decMs} ms`);
       if (d.source === 'header' && imported) { known = p; sigInfo = { sr: r.sr, spp: p.spp, lineLen: d.lineLen, len: r.len }; fillManual(p); updateLabels(); }
     }
   } catch (e) { status('Processing failed: ' + e.message); }
   busy = false;
   if (pendingProc) { pendingProc = false; process(); } else setBusy(false);
 }
-function fillManual(p) { $('mMode').value = p.mode ? (p.band ? 1 : 2) : 0; $('mColor').value = p.color; $('mSr').value = p.sr; $('mW').value = p.w; $('mH').value = p.h; $('mSpp').value = p.spp; $('mStart').value = (headerLength(p.sr) / p.sr).toFixed(4); }
+function fillManual(p) { $('mMode').value = p.mode === 2 ? 'std:' + p.std : p.mode ? (p.band ? 1 : 2) : 0; $('mColor').value = p.color || 0; $('mSr').value = p.sr; $('mW').value = p.w; $('mH').value = p.h; $('mSpp').value = p.spp; $('mStart').value = (timing(p).start / p.sr).toFixed(4); }
 seg('lock', schedule);
 $('ppm').oninput = () => { $('ppmV').textContent = $('ppm').value; schedule(); };
 $('hoff').oninput = () => { $('hoffV').textContent = $('hoff').value; schedule(); };
@@ -1163,7 +1340,7 @@ function clearHead() { const c = $('cP'); c.getContext('2d').clearRect(0, 0, c.w
 function scanLine(which, el, sr) {
   const p = known; $('slO').style.display = 'none'; $('slD').style.display = 'none'; if (!p) return;
   const useO = which === 'clean' && !imported, c = useO ? $('cO') : $('cD'), line = useO ? $('slO') : $('slD');
-  const y = Math.floor((el * sr - headerLength(p.sr) * sr / p.sr) / (layout(p).lineLen * sr / p.sr)); if (y < 0 || y >= p.h || c.width < 3) return;
+  const T = timing(p), y = Math.floor((el * sr - T.start * sr / p.sr) / (T.lineLen * sr / p.sr)) * T.rows; if (y < 0 || y >= p.h || c.width < 3) return;
   line.style.display = 'block'; line.style.left = c.offsetLeft + 'px'; line.style.width = c.clientWidth + 'px'; line.style.top = (c.offsetTop + (y + 0.5) / p.h * c.clientHeight - 1) + 'px';
 }
 function drawHead(t) { const c = $('cP'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (t == null) return; g.fillStyle = '#ffb43a'; g.fillRect(Math.round(t * c.width), 0, 3, c.height); }
@@ -1212,7 +1389,7 @@ async function importAudio(f) {
     if (w.samples.length > MAX_SAMPLES * 1.2) throw new Error('file is too long (' + (w.samples.length / w.sr).toFixed(0) + ' s)');
     const r = await call({ type: 'import', samples: w.samples, sr: w.sr }, [w.samples.buffer]);
     hasSignal = true; imported = true; known = r.params;
-    sigInfo = r.params ? { sr: r.sr, spp: r.params.spp, lineLen: layout(r.params).lineLen, len: r.len } : { sr: r.sr, spp: 1, lineLen: r.sr, len: r.len };
+    sigInfo = r.params ? { sr: r.sr, spp: r.params.spp, lineLen: timing(r.params).lineLen, len: r.len } : { sr: r.sr, spp: 1, lineLen: r.sr, len: r.len };
     if (r.params) fillManual(r.params); else $('useMan').checked = true;
     $('srcInfo').textContent = f.name.slice(0, 28) + ' · audio'; $('encState').textContent = 'imported';
     updateLabels(); status(r.params ? 'Imported ' + f.name + ' · header found' : 'Imported ' + f.name + ' · no header found: set manual parameters under Decode'); process(true);
@@ -1236,9 +1413,9 @@ const viaRange = id => v => { $(id).value = v; $(id).dispatchEvent(new Event('in
 const viaSeg = id => v => { $(id).querySelector(`[data-v="${v}"]`).click(); };
 const viaChk = id => v => { $(id).checked = v; $(id).dispatchEvent(new Event('change')); };
 const sppDef = () => segVal('mode') === '1' && segVal('band') === '0' ? 20 : 1;
-const ENC = [['maxSize', 'max size', 'sel', '0'], ['mode', 'mode', 'seg', '1'], ['band', 'FM band', 'seg', '1'], ['color', 'colour', 'sel', '1'], ['sr', 'sample rate', 'sel', '48000'], ['spp', 'density', 'range', sppDef]];
+const ENC = [['maxSize', 'max size', 'sel', '0'], ['mode', 'mode', 'seg', '1'], ['band', 'FM band', 'seg', '1'], ['stdMode', 'SSTV mode', 'sel', 'M1'], ['color', 'colour', 'sel', '1'], ['sr', 'sample rate', 'sel', '48000'], ['spp', 'density', 'range', sppDef]];
 const DEC = [['lock', 'sync', 'seg', '1'], ['ppm', 'clock trim', 'range', '0'], ['hoff', 'H offset', 'range', '0'], ['agc', 'line AGC', 'chk', false], ['autotune', 'auto-tune', 'chk', false], ['useMan', 'manual override', 'chk', false]];
-const manDef = () => { const p = known || { mode: 0, band: 1, color: 0, sr: 48000, w: 640, h: 480, spp: 1 }; return { mMode: String(p.mode ? (p.band ? 1 : 2) : 0), mColor: String(p.color), mSr: String(p.sr), mW: String(p.w), mH: String(p.h), mSpp: String(p.spp), mStart: (headerLength(p.sr) / p.sr).toFixed(4) }; };
+const manDef = () => { const p = known || { mode: 0, band: 1, color: 0, sr: 48000, w: 640, h: 480, spp: 1 }; return { mMode: p.mode === 2 ? 'std:' + p.std : String(p.mode ? (p.band ? 1 : 2) : 0), mColor: String(p.color), mSr: String(p.sr), mW: String(p.w), mH: String(p.h), mSpp: String(p.spp), mStart: (timing(p).start / p.sr).toFixed(4) }; };
 const MAN = [['mMode', 'manual mode'], ['mColor', 'manual colour'], ['mSr', 'manual rate'], ['mW', 'manual width'], ['mH', 'manual height'], ['mSpp', 'manual density'], ['mStart', 'manual start']];
 function getv(id, kind) { return kind === 'seg' ? segVal(id) : kind === 'chk' ? $(id).checked : $(id).value; }
 function wire(list) { list.forEach(([id, label, kind, def]) => { const host = kind === 'chk' ? $(id).closest('label') : rowLabel(id); const set = kind === 'sel' ? viaSel(id) : kind === 'seg' ? viaSeg(id) : kind === 'chk' ? viaChk(id) : viaRange(id); addRs(host, label, () => getv(id, kind), def, set); }); }

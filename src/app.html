@@ -51,6 +51,7 @@ select,input[type=number],input[type=text]{width:100%;min-height:36px;padding:4p
 .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .seg button{flex:1;border:0;background:var(--well);padding:7px 4px;font-size:13px;cursor:pointer;min-height:36px}
 .seg button+button{border-left:1px solid var(--line)}
+#mode button{font-size:12.5px;padding:7px 2px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .btn{min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--well);border-radius:4px;cursor:pointer;font-weight:500;font-size:14px}
 .btn:hover{border-color:var(--ink)}
@@ -79,13 +80,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
 <section class="pn">
 <h2><span>2 · Encode <small id="encState"></small></span><button class="sect" id="resetEnc">Reset section</button></h2>
 <div class="btns" style="margin-bottom:6px" id="presets">
-<button class="btn" data-p="dense">Dense baseband</button><button class="btn" data-p="wide">Wide FM</button><button class="btn" data-p="classic">Classic SSTV</button>
+<button class="btn" data-p="dense">Dense baseband</button><button class="btn" data-p="wide">Wide FM</button><button class="btn" data-p="classic">Real SSTV</button>
 </div>
-<div class="row"><label>Mode</label><div class="seg" id="mode"><button data-v="0" aria-pressed="true">Baseband</button><button data-v="1" aria-pressed="false">FM</button></div></div>
+<div class="row"><label>Mode</label><div class="seg" id="mode"><button data-v="0" aria-pressed="true">Baseband</button><button data-v="1" aria-pressed="false">FM</button><button data-v="2" aria-pressed="false">SSTV</button></div></div>
 <div class="row" id="bandRow"><label>FM band</label><div class="seg" id="band"><button data-v="1" aria-pressed="true">Wide</button><button data-v="0" aria-pressed="false">Classic</button></div></div>
-<div class="row"><label for="color">Colour</label><select id="color"><option value="0">RGB · 3 scans</option><option value="1">YUV · half chroma</option><option value="2">Mono</option></select></div>
+<div class="row" id="stdRow"><label for="stdMode">SSTV mode</label><select id="stdMode"><optgroup label="Martin"><option value="M1" selected>Martin M1 · 320×256 · 1m 55s</option><option value="M2">Martin M2 · 320×256 · 59 s</option></optgroup><optgroup label="Scottie"><option value="S1">Scottie S1 · 320×256 · 1m 51s</option><option value="S2">Scottie S2 · 320×256 · 1m 12s</option><option value="SDX">Scottie DX · 320×256 · 4m 30s</option></optgroup><optgroup label="Robot"><option value="R36">Robot 36 · 320×240 · 37 s</option><option value="R72">Robot 72 · 320×240 · 1m 13s</option></optgroup><optgroup label="PD"><option value="PD50">PD-50 · 320×256 · 51 s</option><option value="PD90">PD-90 · 320×256 · 1m 31s</option><option value="PD120">PD-120 · 640×496 · 2m 07s</option><option value="PD160">PD-160 · 512×400 · 2m 42s</option><option value="PD180">PD-180 · 640×496 · 3m 08s</option><option value="PD240">PD-240 · 640×496 · 4m 09s</option><option value="PD290">PD-290 · 800×616 · 4m 50s</option></optgroup></select></div>
+<div class="row" id="colorRow"><label for="color">Colour</label><select id="color"><option value="0">RGB · 3 scans</option><option value="1">YUV · half chroma</option><option value="2">Mono</option></select></div>
 <div class="row"><label for="sr">Sample rate</label><select id="sr"><option>44100</option><option selected>48000</option><option>96000</option><option>192000</option></select></div>
-<div class="row w"><label for="spp">Density</label><div><input type="range" id="spp" min="1" max="32" step="0.25" value="1"><div class="mono" style="font-size:12px;color:var(--dim)"><span id="sppV">1</span> samples per pixel · lower = shorter, effects hit harder</div></div></div>
+<div class="row w" id="sppRow"><label for="spp">Density</label><div><input type="range" id="spp" min="1" max="32" step="0.25" value="1"><div class="mono" style="font-size:12px;color:var(--dim)"><span id="sppV">1</span> samples per pixel · lower = shorter, effects hit harder</div></div></div>
 <div class="read" id="est"></div>
 </section>
 
@@ -98,7 +100,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
 <label class="chk"><input type="checkbox" id="autotune"> Auto-tune (FM: cancel mistuning)</label>
 <details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">Manual parameters (no header)</summary>
 <label class="chk"><input type="checkbox" id="useMan"> Ignore header and use these</label>
-<div class="row"><label for="mMode">Mode</label><select id="mMode"><option value="0">Baseband</option><option value="1">FM wide</option><option value="2">FM classic</option></select></div>
+<div class="row"><label for="mMode">Mode</label><select id="mMode"><option value="0">Baseband</option><option value="1">FM wide</option><option value="2">FM classic</option><optgroup label="SSTV Martin"><option value="std:M1">Martin M1</option><option value="std:M2">Martin M2</option></optgroup><optgroup label="SSTV Scottie"><option value="std:S1">Scottie S1</option><option value="std:S2">Scottie S2</option><option value="std:SDX">Scottie DX</option></optgroup><optgroup label="SSTV Robot"><option value="std:R36">Robot 36</option><option value="std:R72">Robot 72</option></optgroup><optgroup label="SSTV PD"><option value="std:PD50">PD-50</option><option value="std:PD90">PD-90</option><option value="std:PD120">PD-120</option><option value="std:PD160">PD-160</option><option value="std:PD180">PD-180</option><option value="std:PD240">PD-240</option><option value="std:PD290">PD-290</option></optgroup></select></div>
 <div class="row"><label for="mColor">Colour</label><select id="mColor"><option value="0">RGB</option><option value="1">YUV</option><option value="2">Mono</option></select></div>
 <div class="row"><label for="mSr">Enc. rate</label><select id="mSr"><option>44100</option><option selected>48000</option><option>96000</option><option>192000</option></select></div>
 <div class="row"><label for="mW">Width</label><input type="number" id="mW" value="640" min="1" max="16383"></div>
@@ -200,19 +202,19 @@ const WORKER_GLUE = `
 var S={src:null,sr:0,known:null,proc:null,hdr:null,xtImg:null,xtKey:'',xt:null,xtVer:0,fxKey:null,dc:{},peak:0};
 onmessage=function(e){var m=e.data;try{
  if(m.type==='encode'){var r=encode(m.img,m.opts);S.src=r.signal;S.sr=r.params.sr;S.known={params:r.params,dataStart:r.dataStart};S.proc=null;S.fxKey=null;S.dc={};postMessage({type:'encoded',id:m.id,len:r.signal.length,sr:S.sr,params:r.params});}
- else if(m.type==='import'){S.src=m.samples;S.sr=m.sr;S.known=null;S.proc=null;S.fxKey=null;S.dc={};var h=findHeader(m.samples,m.sr);S.hdr=h?h.params:null;postMessage({type:'imported',id:m.id,len:m.samples.length,sr:m.sr,params:h?h.params:null});}
+ else if(m.type==='import'){S.src=m.samples;S.sr=m.sr;S.known=null;S.proc=null;S.fxKey=null;S.dc={};var h=findHeader(m.samples,m.sr);if(!h){var vh=findVIS(m.samples,m.sr);if(vh)h={params:stdParams(vh.std,m.sr)};}S.hdr=h?h.params:null;postMessage({type:'imported',id:m.id,len:m.samples.length,sr:m.sr,params:h?h.params:null});}
  else if(m.type==='setXt'){S.xtImg=m.img;S.xtVer++;S.fxKey=null;postMessage({type:'ok',id:m.id});}
  else if(m.type==='process'){
   if(!S.src)return;var t0=Date.now(),any=false;for(var k in m.fx)if(m.fx[k].on)any=true;
   var pp0=S.known?S.known.params:S.hdr;
-  if(m.fx.crosstalk&&m.fx.crosstalk.on&&S.xtImg&&pp0){var key=JSON.stringify(pp0)+'|'+S.xtVer;if(key!==S.xtKey){var ex=encode(resizeRGBA(S.xtImg,pp0.w,pp0.h),pp0);var xs=ex.signal;xs.fill(0,0,ex.dataStart);if(pp0.sr!==S.sr)xs=resampleLinear(xs,pp0.sr,S.sr);S.xt=xs;S.xtKey=key;}}
+  if(m.fx.crosstalk&&m.fx.crosstalk.on&&S.xtImg&&pp0){var key=JSON.stringify(pp0)+'|'+S.xtVer;if(key!==S.xtKey){var ex=encode(resizeRGBA(S.xtImg,pp0.w,pp0.h),pp0);var xs=ex.signal;xs.fill(0,0,Math.round(ex.dataStart));if(pp0.sr!==S.sr)xs=resampleLinear(xs,pp0.sr,S.sr);S.xt=xs;S.xtKey=key;}}
   var onFx={};for(var k2 in m.fx)if(m.fx[k2].on)onFx[k2]=m.fx[k2];
   var fxKey=JSON.stringify(onFx)+'|'+(any?m.seed:0)+'|'+S.xtVer,fresh=fxKey!==S.fxKey||!S.proc;
   var x=fresh?(any?applyFx(S.src,S.sr,m.fx,m.seed,{xt:S.xt}):S.src):S.proc;
   if(fresh){S.proc=x;S.fxKey=fxKey;var pk=0;for(var ii=0;ii<x.length;ii+=7){var av=x[ii]<0?-x[ii]:x[ii];if(av>pk)pk=av;}S.peak=pk;}
   var t1=Date.now();
   var dd=Object.assign({},m.dec,{known:S.known,cache:S.dc});var r=decode(x,S.sr,dd);var t2=Date.now();
-  var sp=null,tr=[];if(fresh){var pp=r.params||(S.known&&S.known.params);var maxF=pp&&pp.mode===1&&pp.band===0?Math.min(S.sr/2,4000):S.sr/2;sp=spectrogram(x,S.sr,maxF,1024,200);tr.push(sp.data.buffer);}
+  var sp=null,tr=[];if(fresh){var pp=r.params||(S.known&&S.known.params);var maxF=pp&&(pp.mode===2||pp.mode===1&&pp.band===0)?Math.min(S.sr/2,4000):S.sr/2;sp=spectrogram(x,S.sr,maxF,1024,200);tr.push(sp.data.buffer);}
   if(r.rgba)tr.push(r.rgba.buffer);
   postMessage({type:'processed',id:m.id,dec:r,spec:sp,len:x.length,sr:S.sr,fxMs:fresh?t1-t0:0,decMs:t2-t1},tr);
  }
@@ -352,16 +354,18 @@ $('fXt').onchange = e => { loadXtFile(e.target.files[0]); e.target.value = ''; }
 }
 
 /* ---------- encode options ---------- */
-function encOpts() { return { mode: +segVal('mode'), band: +segVal('band'), color: +$('color').value, sr: +$('sr').value, spp: +$('spp').value }; }
-function syncEncUI() { $('bandRow').style.display = segVal('mode') === '1' ? '' : 'none'; $('sppV').textContent = $('spp').value; updateEstimate(); }
+function encOpts() { return { mode: +segVal('mode'), band: +segVal('band'), color: +$('color').value, sr: +$('sr').value, spp: +$('spp').value, std: $('stdMode').value }; }
+function syncEncUI() { const md = segVal('mode'); $('bandRow').style.display = md === '1' ? '' : 'none'; $('stdRow').style.display = md === '2' ? '' : 'none'; $('colorRow').style.display = $('sppRow').style.display = md === '2' ? 'none' : ''; $('sppV').textContent = $('spp').value; updateEstimate(); }
 function updateEstimate() {
   if (!img) return;
   const o = encOpts(), p = Object.assign({}, o, { w: img.w, h: img.h }), e = estimate(p), mb = e.samples * 2 / 1048576, over = e.samples > MAX_SAMPLES;
   const t = e.seconds, dur = t >= 60 ? Math.floor(t / 60) + 'm ' + (t % 60).toFixed(0).padStart(2, '0') + 's' : t.toFixed(2) + 's';
+  if (o.mode === 2) { const m = STD[o.std]; $('est').innerHTML = `<b>${m.name}</b>: ${m.w}×${m.h}, picture cropped to fit<br><b${over ? ' class="warn"' : ''}>${dur}</b> of audio · ${(e.samples / 1e6).toFixed(2)}M samples · ${mb.toFixed(1)} MB WAV<br>Standard timings and VIS code: decodable by MMSSTV, QSSTV, slowrx and phone SSTV apps` + (over ? `<br><span class="warn">Over the ${MAX_SAMPLES / 1e6}M-sample limit: lower the sample rate.</span>` : ''); return !over; }
   $('est').innerHTML = `<b>${img.w}×${img.h}</b> → <b${over ? ' class="warn"' : ''}>${dur}</b> of audio<br>${(e.samples / 1e6).toFixed(2)}M samples · ${mb.toFixed(1)} MB as 16-bit WAV<br>line ${(e.lineLen / o.sr * 1000).toFixed(2)} ms · ${(o.sr / e.lineLen).toFixed(1)} lines/s` + (over ? `<br><span class="warn">Over the ${MAX_SAMPLES / 1e6}M-sample limit: lower the density or size.</span>` : '');
   return !over;
 }
-seg('mode', v => { $('spp').value = v === '1' && segVal('band') === '0' ? 20 : 1; syncEncUI(); reencode(); });
+seg('mode', v => { if (v !== '2') $('spp').value = v === '1' && segVal('band') === '0' ? 20 : 1; syncEncUI(); reencode(); });
+$('stdMode').onchange = () => { syncEncUI(); reencode(); };
 seg('band', v => { $('spp').value = v === '0' ? 20 : 1; syncEncUI(); reencode(); });
 ['color', 'sr'].forEach(id => $(id).onchange = () => { syncEncUI(); reencode(); });
 $('spp').oninput = () => { syncEncUI(); reencodeDebounced(); };
@@ -369,7 +373,7 @@ $('presets').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
   if (p === 'dense') { setSeg('mode', 0); $('spp').value = 1; $('color').value = 0; }
   if (p === 'wide') { setSeg('mode', 1); setSeg('band', 1); $('spp').value = 1; $('color').value = 1; }
-  if (p === 'classic') { setSeg('mode', 1); setSeg('band', 0); $('spp').value = 20; $('color').value = 1; if (baseImg && Math.max(baseImg.w, baseImg.h) > 320) { $('maxSize').value = 320; applySize(); } }
+  if (p === 'classic') { setSeg('mode', 2); $('stdMode').value = 'M1'; }
   syncEncUI(); reencode();
 };
 
@@ -428,16 +432,16 @@ async function reencode() {
   if (!img || !updateEstimate()) return;
   const o = encOpts(); setBusy(true); $('encState').textContent = 'encoding…';
   try {
-    const t = performance.now(), r = await call({ type: 'encode', img: { w: img.w, h: img.h, data: img.data }, opts: o });
-    hasSignal = true; imported = false; known = r.params; sigInfo = { sr: r.sr, spp: r.params.spp, lineLen: layout(r.params).lineLen, len: r.len };
+    const si = o.mode === 2 && baseImg ? baseImg : img, t = performance.now(), r = await call({ type: 'encode', img: { w: si.w, h: si.h, data: si.data }, opts: o });
+    hasSignal = true; imported = false; known = r.params; sigInfo = { sr: r.sr, spp: r.params.spp, lineLen: timing(r.params).lineLen, len: r.len };
     $('encState').textContent = ((performance.now() - t) / 1000).toFixed(2) + ' s'; fillManual(r.params); updateLabels(); process(true);
   } catch (e) { status('Encode failed: ' + e.message); setBusy(false); $('encState').textContent = ''; }
 }
 function schedule() { clearTimeout(procTimer); procTimer = setTimeout(() => process(), 120); }
 function decOpts() {
-  const mm = +$('mMode').value;
+  const mv = $('mMode').value, mm = +mv, isStd = mv.startsWith('std:');
   return { lock: segVal('lock') === '1', ppm: +$('ppm').value, hoff: +$('hoff').value, lineAgc: $('agc').checked, autotune: $('autotune').checked, useManual: $('useMan').checked,
-    manual: { mode: mm ? 1 : 0, band: mm === 2 ? 0 : 1, color: +$('mColor').value, sr: +$('mSr').value, w: +$('mW').value | 0, h: +$('mH').value | 0, spp: Math.max(1, +$('mSpp').value), startSec: +$('mStart').value } };
+    manual: isStd ? { mode: 2, std: mv.slice(4), startSec: +$('mStart').value } : { mode: mm ? 1 : 0, band: mm === 2 ? 0 : 1, color: +$('mColor').value, sr: +$('mSr').value, w: +$('mW').value | 0, h: +$('mH').value | 0, spp: Math.max(1, +$('mSpp').value), startSec: +$('mStart').value } };
 }
 async function process(force) {
   if (!hasSignal) return;
@@ -452,15 +456,15 @@ async function process(force) {
       const c = $('cD'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(d.rgba, d.w, d.h), 0, 0); c.classList.toggle('small', d.w < 400);
       const src = { header: 'header found', assumed: 'header lost · using encode settings', manual: 'manual settings' }[d.source];
       $('decTag').textContent = 'Decoded · ' + d.w + '×' + d.h;
-      const p = d.params, modeName = p.mode ? 'FM ' + (p.band ? 'wide' : 'classic') : 'baseband', colName = ['RGB', 'YUV', 'mono'][p.color];
-      status(`${src} · ${modeName} ${colName} @ ${p.sr} Hz, ${p.spp} spp · sync ${segVal('lock') === '1' ? d.locked + '/' + d.h + ' lines locked' : 'free-run'}${Math.abs(d.shift) > 3 ? ' · tuning ' + (d.shift > 0 ? '+' : '') + d.shift.toFixed(0) + ' Hz' : ''} · ${(r.len / r.sr).toFixed(2)} s audio · fx ${r.fxMs} ms, decode ${r.decMs} ms`);
+      const p = d.params, modeName = p.mode === 2 ? 'SSTV ' + STD[p.std].name : p.mode ? 'FM ' + (p.band ? 'wide' : 'classic') : 'baseband', colName = p.mode === 2 ? '(' + p.w + '×' + p.h + ')' : ['RGB', 'YUV', 'mono'][p.color];
+      status(`${src} · ${modeName} ${colName} @ ${p.sr} Hz${p.mode === 2 ? '' : ', ' + p.spp + ' spp'} · sync ${segVal('lock') === '1' ? d.locked + '/' + (d.lines || d.h) + ' lines locked' : 'free-run'}${Math.abs(d.shift) > 3 ? ' · tuning ' + (d.shift > 0 ? '+' : '') + d.shift.toFixed(0) + ' Hz' : ''} · ${(r.len / r.sr).toFixed(2)} s audio · fx ${r.fxMs} ms, decode ${r.decMs} ms`);
       if (d.source === 'header' && imported) { known = p; sigInfo = { sr: r.sr, spp: p.spp, lineLen: d.lineLen, len: r.len }; fillManual(p); updateLabels(); }
     }
   } catch (e) { status('Processing failed: ' + e.message); }
   busy = false;
   if (pendingProc) { pendingProc = false; process(); } else setBusy(false);
 }
-function fillManual(p) { $('mMode').value = p.mode ? (p.band ? 1 : 2) : 0; $('mColor').value = p.color; $('mSr').value = p.sr; $('mW').value = p.w; $('mH').value = p.h; $('mSpp').value = p.spp; $('mStart').value = (headerLength(p.sr) / p.sr).toFixed(4); }
+function fillManual(p) { $('mMode').value = p.mode === 2 ? 'std:' + p.std : p.mode ? (p.band ? 1 : 2) : 0; $('mColor').value = p.color || 0; $('mSr').value = p.sr; $('mW').value = p.w; $('mH').value = p.h; $('mSpp').value = p.spp; $('mStart').value = (timing(p).start / p.sr).toFixed(4); }
 seg('lock', schedule);
 $('ppm').oninput = () => { $('ppmV').textContent = $('ppm').value; schedule(); };
 $('hoff').oninput = () => { $('hoffV').textContent = $('hoff').value; schedule(); };
@@ -502,7 +506,7 @@ function clearHead() { const c = $('cP'); c.getContext('2d').clearRect(0, 0, c.w
 function scanLine(which, el, sr) {
   const p = known; $('slO').style.display = 'none'; $('slD').style.display = 'none'; if (!p) return;
   const useO = which === 'clean' && !imported, c = useO ? $('cO') : $('cD'), line = useO ? $('slO') : $('slD');
-  const y = Math.floor((el * sr - headerLength(p.sr) * sr / p.sr) / (layout(p).lineLen * sr / p.sr)); if (y < 0 || y >= p.h || c.width < 3) return;
+  const T = timing(p), y = Math.floor((el * sr - T.start * sr / p.sr) / (T.lineLen * sr / p.sr)) * T.rows; if (y < 0 || y >= p.h || c.width < 3) return;
   line.style.display = 'block'; line.style.left = c.offsetLeft + 'px'; line.style.width = c.clientWidth + 'px'; line.style.top = (c.offsetTop + (y + 0.5) / p.h * c.clientHeight - 1) + 'px';
 }
 function drawHead(t) { const c = $('cP'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (t == null) return; g.fillStyle = '#ffb43a'; g.fillRect(Math.round(t * c.width), 0, 3, c.height); }
@@ -551,7 +555,7 @@ async function importAudio(f) {
     if (w.samples.length > MAX_SAMPLES * 1.2) throw new Error('file is too long (' + (w.samples.length / w.sr).toFixed(0) + ' s)');
     const r = await call({ type: 'import', samples: w.samples, sr: w.sr }, [w.samples.buffer]);
     hasSignal = true; imported = true; known = r.params;
-    sigInfo = r.params ? { sr: r.sr, spp: r.params.spp, lineLen: layout(r.params).lineLen, len: r.len } : { sr: r.sr, spp: 1, lineLen: r.sr, len: r.len };
+    sigInfo = r.params ? { sr: r.sr, spp: r.params.spp, lineLen: timing(r.params).lineLen, len: r.len } : { sr: r.sr, spp: 1, lineLen: r.sr, len: r.len };
     if (r.params) fillManual(r.params); else $('useMan').checked = true;
     $('srcInfo').textContent = f.name.slice(0, 28) + ' · audio'; $('encState').textContent = 'imported';
     updateLabels(); status(r.params ? 'Imported ' + f.name + ' · header found' : 'Imported ' + f.name + ' · no header found: set manual parameters under Decode'); process(true);
@@ -575,9 +579,9 @@ const viaRange = id => v => { $(id).value = v; $(id).dispatchEvent(new Event('in
 const viaSeg = id => v => { $(id).querySelector(`[data-v="${v}"]`).click(); };
 const viaChk = id => v => { $(id).checked = v; $(id).dispatchEvent(new Event('change')); };
 const sppDef = () => segVal('mode') === '1' && segVal('band') === '0' ? 20 : 1;
-const ENC = [['maxSize', 'max size', 'sel', '0'], ['mode', 'mode', 'seg', '1'], ['band', 'FM band', 'seg', '1'], ['color', 'colour', 'sel', '1'], ['sr', 'sample rate', 'sel', '48000'], ['spp', 'density', 'range', sppDef]];
+const ENC = [['maxSize', 'max size', 'sel', '0'], ['mode', 'mode', 'seg', '1'], ['band', 'FM band', 'seg', '1'], ['stdMode', 'SSTV mode', 'sel', 'M1'], ['color', 'colour', 'sel', '1'], ['sr', 'sample rate', 'sel', '48000'], ['spp', 'density', 'range', sppDef]];
 const DEC = [['lock', 'sync', 'seg', '1'], ['ppm', 'clock trim', 'range', '0'], ['hoff', 'H offset', 'range', '0'], ['agc', 'line AGC', 'chk', false], ['autotune', 'auto-tune', 'chk', false], ['useMan', 'manual override', 'chk', false]];
-const manDef = () => { const p = known || { mode: 0, band: 1, color: 0, sr: 48000, w: 640, h: 480, spp: 1 }; return { mMode: String(p.mode ? (p.band ? 1 : 2) : 0), mColor: String(p.color), mSr: String(p.sr), mW: String(p.w), mH: String(p.h), mSpp: String(p.spp), mStart: (headerLength(p.sr) / p.sr).toFixed(4) }; };
+const manDef = () => { const p = known || { mode: 0, band: 1, color: 0, sr: 48000, w: 640, h: 480, spp: 1 }; return { mMode: p.mode === 2 ? 'std:' + p.std : String(p.mode ? (p.band ? 1 : 2) : 0), mColor: String(p.color), mSr: String(p.sr), mW: String(p.w), mH: String(p.h), mSpp: String(p.spp), mStart: (timing(p).start / p.sr).toFixed(4) }; };
 const MAN = [['mMode', 'manual mode'], ['mColor', 'manual colour'], ['mSr', 'manual rate'], ['mW', 'manual width'], ['mH', 'manual height'], ['mSpp', 'manual density'], ['mStart', 'manual start']];
 function getv(id, kind) { return kind === 'seg' ? segVal(id) : kind === 'chk' ? $(id).checked : $(id).value; }
 function wire(list) { list.forEach(([id, label, kind, def]) => { const host = kind === 'chk' ? $(id).closest('label') : rowLabel(id); const set = kind === 'sel' ? viaSel(id) : kind === 'seg' ? viaSeg(id) : kind === 'chk' ? viaChk(id) : viaRange(id); addRs(host, label, () => getv(id, kind), def, set); }); }
